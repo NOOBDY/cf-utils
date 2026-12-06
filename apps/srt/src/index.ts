@@ -2,26 +2,24 @@ import { Hono } from 'hono';
 
 const app = new Hono<{ Bindings: CloudflareBindings }>();
 
-const randomString = (bytes: number) => {
-  const array = new Uint8Array(bytes);
+const randomString = (length: number) => {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const array = new Uint32Array(length);
   crypto.getRandomValues(array);
 
-  return btoa(String.fromCharCode(...array))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+  return Array.from(array, (n) => chars[n % chars.length]).join('');
 };
 
 app.get('/', (c) => {
   return c.text('see usage on: https://github.com/NOOBDY/srt\n');
 });
 
-app.put('/', async (c) => {
+app.post('/', async (c) => {
   const url = await c.req.text();
   let code;
 
   while (true) {
-    code = randomString(3);
+    code = randomString(4);
     const res = await c.env.SRT.get(code);
     if (res == null) {
       break;
